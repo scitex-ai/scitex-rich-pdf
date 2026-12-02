@@ -84,6 +84,14 @@ Activation pins it and moves focus into the dialog. Escape dismisses it and
 returns focus to the mark. Use the abort signal to cancel pending work when the
 dialog closes. Hosts still supply and authorize any evidence content.
 
+Hosts can mount `renderPdfDiscussion` in their own sidebar or tab. Pass the
+comment loader and, when posting is allowed, a post callback. Hosts own
+permissions, persistence, and the choice of page, region, or overlay anchor.
+
+Use `bindPdfContextMenu` with the SDK ContextMenu to opt into page actions.
+Set `pan` or `copy` to false to hide those tools. Supply a zoom callback or
+contextual actions such as a note composer when the host supports them.
+
 The component also accepts comment, pen-input, and mutation-policy ports.
 See the bundled TypeScript declarations for the complete interface. Perform
 authorization and persistence in the host. Call `destroy` to remove component
@@ -135,3 +143,11 @@ originated in [SciTeX Live Paper](https://github.com/scitex-ai/scitex-live-paper
 <p align="center">
   <a href="https://scitex.ai"><img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"></a>
 </p>
+
+### Pages and Bookmarks
+
+Use `createPdfNavigation({container, toggle, pdfjs})` with an empty navigation
+mount and a toggle button. Pass the returned `runtime` to the SDK viewer and
+forward its page-render callback to `pageRendered(page, surface)`. Call
+`finishRender()` after the initial layout and `destroy()` on teardown. The pane
+uses native PDF bookmarks and lazily renders page thumbnails with that same PDF.js document.
