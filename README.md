@@ -131,7 +131,7 @@ Build the Sphinx documentation with `pip install -e '.[docs]'` and
 `scitex-rich-pdf` is part of [SciTeX](https://scitex.ai). The provider
 originated in [SciTeX Live Paper](https://github.com/scitex-ai/scitex-live-paper/tree/4790067f113df49618031c5bab1e679cadcd36bf).
 
->Four Freedoms for Research
+>Four Freedoms for Scientific Research
 >
 >0. The freedom to **run** your research anywhere — your machine, your terms.
 >1. The freedom to **study** how every step works — from raw data to final manuscript.
