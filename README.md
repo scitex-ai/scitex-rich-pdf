@@ -1,7 +1,7 @@
 # SciTeX Rich PDF
 
 <p align="center">
-  <a href="https://scitex.ai"><img src="docs/scitex-logo-blue-cropped.png" alt="SciTeX" width="400"></a>
+  <a href="https://scitex.ai"><img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80"></a>
 </p>
 <p align="center"><b>Embeddable PDF regions, comments, and a synchronized feed.</b></p>
 <p align="center">
