@@ -15,6 +15,7 @@ export function createRichPdfViewer(options) {
   let comments = [];
   let sequence = 0;
   let disposed = false;
+  let interactionMode = "text";
   const pages = new Map();
   const layers = new Map();
   let popup = null;
@@ -39,7 +40,7 @@ export function createRichPdfViewer(options) {
         hooks.onPageRender?.(page, viewport, surface);
       },
       onPenInput(input) {
-        if (!allow("mark-create", input)) { emit({ type: "mutation-refused", action: "mark-create" }); return; }
+        if (interactionMode !== "markup" || !allow("mark-create", input)) { emit({ type: "mutation-refused", action: "mark-create" }); return; }
         if (ports.mutations?.createMark) {
           const document = current;
           Promise.resolve().then(() => ports.mutations.createMark(document, input)).catch((error) => emit({ type: "mutation-error", action: "mark-create", documentId: document.id, error }));
@@ -47,12 +48,19 @@ export function createRichPdfViewer(options) {
         emit({ type: "pen-input", input });
       },
       onRegionSelect(region) {
-        if (!allow("region-select", region)) return;
+        if (interactionMode !== "markup" || !allow("region-select", region)) return;
         hooks.onRegionSelect?.(region);
         emit({ type: "region-select", region });
       },
     },
   });
+
+  function setInteractionMode(mode) {
+    if (mode !== "text" && mode !== "markup") throw new TypeError("Unknown PDF interaction mode");
+    interactionMode = mode;
+    renderer.setInteractive?.(mode === "markup");
+  }
+  setInteractionMode(options.interactionMode ?? "text");
 
   function setOverlays(values) { overlays = Array.isArray(values) ? [...values] : []; repaint(); }
   function setComments(values) { comments = Array.isArray(values) ? [...values] : []; repaint(); }
@@ -234,7 +242,7 @@ export function createRichPdfViewer(options) {
     for (const layer of layers.values()) layer.remove();
     layers.clear(); pages.clear(); renderer.destroy();
   }
-  return { renderer, load, refresh, setOverlays, setComments,
+  return { renderer, load, refresh, setInteractionMode, setOverlays, setComments,
     setFeedFilter: (filter) => feed?.setFilter(filter), selectOverlay, selectTarget, createComment, destroy };
 }
 
