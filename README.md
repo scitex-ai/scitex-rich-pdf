@@ -1,18 +1,18 @@
-# SciTeX Rich PDF
+# SciTeX Rich PDF (<code>scitex-rich-pdf</code>)
 
 <p align="center">
   <a href="https://scitex.ai"><img src="docs/scitex-logo-blue-cropped.png" alt="SciTeX" width="400"></a>
 </p>
 <p align="center"><b>Embeddable PDF regions, comments, and a synchronized feed.</b></p>
 <p align="center">
-  <a href="docs/sphinx/index.md">Full Documentation</a> · <code>pip install scitex-rich-pdf</code>
+  <a href="https://scitex-rich-pdf.readthedocs.io/">Full Documentation</a> · <code>uv pip install "scitex-rich-pdf[all]"</code>
 </p>
 
 <!-- scitex-badges:start -->
 <p align="center">
   <a href="https://pypi.org/project/scitex-rich-pdf/"><img src="https://img.shields.io/pypi/v/scitex-rich-pdf?label=pypi" alt="pypi"></a>
   <a href="https://pypi.org/project/scitex-rich-pdf/"><img src="https://img.shields.io/pypi/pyversions/scitex-rich-pdf?label=python" alt="python"></a>
-  <a href="https://github.com/scitex-ai/scitex-rich-pdf/actions/workflows/docs.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-rich-pdf/docs.yml?branch=develop&label=docs" alt="docs"></a>
+  <a href="https://scitex-rich-pdf.readthedocs.io/"><img src="https://img.shields.io/readthedocs/scitex-rich-pdf?label=docs" alt="docs"></a>
 </p>
 <p align="center">
   <a href="https://github.com/scitex-ai/scitex-rich-pdf/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-rich-pdf/ci.yml?branch=develop&label=tests" alt="tests"></a>
@@ -20,28 +20,17 @@
 </p>
 <!-- scitex-badges:end -->
 
-Rich PDF is an embeddable PDF viewer with region overlays, comments, and a
-synchronized feed for SciTeX applications. The host supplies document access, feed content, and action
-handlers. The SciTeX SDK supplies PDF rendering and coordinate transforms.
+---
+
+## Problem and Solution
+
+| # | Problem | Solution |
+|---|---------|----------|
+| 1 | **Static PDFs** — readers cannot click a region of a page to see what it means or comment on it. | **Region overlays** — hosts mark regions on any page and attach details, comments and actions to them. |
+| 2 | **Split views drift** — a side panel of notes loses track of which part of the PDF it describes. | **Synchronized feed** — clicking a region selects its feed entry, and clicking an entry scrolls to its region. |
+| 3 | **Every app rebuilds the viewer** — each application re-implements rendering, coordinates and comment threads. | **One embeddable component** — the host supplies data and permissions through ports; rendering comes from the SciTeX SDK. |
 
 ## Quick Start
-
-Mount a viewer with the [embedding example](examples/embed.js). It uses an
-unanchored reading note so you can start with any PDF.
-
-## Installation
-
-Install the Python distribution and locate its browser assets.
-
-```sh
-pip install scitex-rich-pdf
-python -c 'import scitex_rich_pdf; print(scitex_rich_pdf.get_frontend_package_dir())'
-```
-
-Use the printed directory as an npm file dependency alongside a provider-capable
-`@scitex/sdk` installation (0.3.25 or later). Both frontend packages can be
-resolved from their Python distributions in the host's build. No npm registry
-publication is required.
 
 ```js
 import { createPdfViewer } from "@scitex/sdk/ui/pdf-viewer";
@@ -62,40 +51,19 @@ const viewer = createRichPdfViewer({
 await viewer.load(documentKey);
 ```
 
-The host places the PDF and feed containers in its layout. The feed is optional.
-Use a document key that describes the current revision, and call `load` again
-when the revision changes. Return a document with `id`, `src`, and optional
-`revision` and `readonly` fields.
+The [embedding example](examples/embed.js) starts with an unanchored reading
+note, so it works with any PDF.
 
-Regions have an `id`, a one-based `page`, and a bounding box
-`[x0, y0, x1, y1]` in bottom-left PDF coordinates. Feed entries have an `id`,
-`label`, and optional `overlayId` and `data`. An unanchored entry remains
-selectable. Clicking a PDF rectangle selects the matching feed entry. Clicking
-a feed entry selects and scrolls to its rendered rectangle when available.
-The optional `renderEntry` callback returns DOM content for details and host
-actions. The host can handle `overlay-preview` events from hover or keyboard
-focus, as well as `overlay-select` and `feed-select` events.
+## Installation
 
-Choose `appearance: "highlight"` for a translucent text or value mark and
-`appearance: "region"` for an edge affordance on a figure. The optional
-`ports.preview.render(container, overlay, signal)` callback supplies content
-for the overlay's dialog. The component opens it on hover or keyboard focus.
-Activation pins it and moves focus into the dialog. Escape dismisses it and
-returns focus to the mark. Use the abort signal to cancel pending work when the
-dialog closes. Hosts still supply and authorize any evidence content.
+```sh
+uv pip install "scitex-rich-pdf[all]"
+python -c 'import scitex_rich_pdf; print(scitex_rich_pdf.get_frontend_package_dir())'
+```
 
-Hosts can mount `renderPdfDiscussion` in their own sidebar or tab. Pass the
-comment loader and, when posting is allowed, a post callback. Hosts own
-permissions, persistence, and the choice of page, region, or overlay anchor.
-
-Use `bindPdfContextMenu` with the SDK ContextMenu to opt into page actions.
-Set `pan` or `copy` to false to hide those tools. Supply a zoom callback or
-contextual actions such as a note composer when the host supports them.
-
-The component also accepts comment, pen-input, and mutation-policy ports.
-See the bundled TypeScript declarations for the complete interface. Perform
-authorization and persistence in the host. Call `destroy` to remove component
-UI and dispose of the renderer.
+Use the printed directory as an npm file dependency next to `@scitex/sdk`
+0.3.25 or later. Both frontend packages resolve from their Python
+distributions; no npm registry is needed.
 
 ## Architecture
 
@@ -105,9 +73,17 @@ flowchart TD
   RichPDF -->|PDF rendering and geometry| SDK["SciTeX SDK"]
 ```
 
-Live Paper uses the component for scientific claim details and actions. The
-[scientific paper architecture](https://scitex-live-paper.readthedocs.io/en/latest/architecture.html)
-describes the complete workflow.
+<p align="center"><sub><b>Figure 1.</b> The host owns data, permissions and persistence; Rich PDF owns overlays, comments and the feed; the SDK renders the PDF.</sub></p>
+
+- **Documents.** Pass a document key that names the current revision and call `load` again when it changes. `resolve` returns `id`, `src`, and optional `revision` and `readonly`.
+- **Regions.** Each has an `id`, a one-based `page` and a box `[x0, y0, x1, y1]` in bottom-left PDF coordinates. `appearance: "highlight"` marks text or a value; `appearance: "region"` outlines a figure. `ports.preview.render(container, overlay, signal)` fills the dialog that opens on hover or focus.
+- **Feed.** Entries have an `id`, a `label`, and optional `overlayId` and `data`. Unanchored entries stay selectable. Hosts handle `overlay-preview`, `overlay-select` and `feed-select` events.
+- **Discussion and menus.** Mount `renderPdfDiscussion` in a sidebar with a comment loader and, when posting is allowed, a post callback. `bindPdfContextMenu` adds page actions to the SDK ContextMenu.
+- **Pages and bookmarks.** `createPdfNavigation({container, toggle, pdfjs})` shows native PDF bookmarks and lazily rendered thumbnails.
+
+Authorization and persistence stay in the host. Call `destroy` to remove the
+component and dispose of the renderer. The bundled TypeScript declarations
+give the complete interface.
 
 ## Three Interfaces
 
@@ -117,19 +93,26 @@ describes the complete workflow.
 | Python API | `scitex_rich_pdf.get_frontend_package_dir()` |
 | Skills | `scitex-dev dev skills list --package scitex-rich-pdf --json` |
 
-### Build the documentation
+<p align="center"><sub><b>Table 1.</b> Ways to reach scitex-rich-pdf.</sub></p>
 
-The package provides the `scitex-rich-pdf` skill through SciTeX Dev. With
-both packages installed, find it with
-`scitex-dev dev skills list --package scitex-rich-pdf --json`.
+## SciTeX Ecosystem
 
-Build the Sphinx documentation with `pip install -e '.[docs]'` and
-`sphinx-build -W --keep-going docs/sphinx docs/sphinx/_build/html`.
+```mermaid
+flowchart LR
+    lp["scitex-live-paper"] -->|claim-aware adapter| rp["<b>scitex-rich-pdf</b>"]
+    rp -->|PDF rendering| sdk["scitex-sdk"]
+    clew["scitex-clew"] -.->|evidence, via live-paper| lp
+```
+
+<p align="center"><sub><b>Figure 2.</b> scitex-rich-pdf and the packages it is most often used with.</sub></p>
+
+- **scitex-live-paper** uses Rich PDF as its PDF viewer and adds claim details, evidence graphs and reproduction actions. The provider originated there. See the [paper-workflow architecture](https://scitex-live-paper.readthedocs.io/en/latest/architecture.html).
+- **scitex-sdk** renders pages and text/link layers and converts coordinates.
+- **scitex-clew** supplies claim evidence to live-paper; Rich PDF never sees it directly.
 
 ## Part of SciTeX
 
-`scitex-rich-pdf` is part of [SciTeX](https://scitex.ai). The provider
-originated in [SciTeX Live Paper](https://github.com/scitex-ai/scitex-live-paper/tree/4790067f113df49618031c5bab1e679cadcd36bf).
+`scitex-rich-pdf` is part of [SciTeX](https://scitex.ai).
 
 >Four Freedoms for Research
 >
@@ -143,11 +126,3 @@ originated in [SciTeX Live Paper](https://github.com/scitex-ai/scitex-live-paper
 <p align="center">
   <a href="https://scitex.ai"><img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"></a>
 </p>
-
-### Pages and Bookmarks
-
-Use `createPdfNavigation({container, toggle, pdfjs})` with an empty navigation
-mount and a toggle button. Pass the returned `runtime` to the SDK viewer and
-forward its page-render callback to `pageRendered(page, surface)`. Call
-`finishRender()` after the initial layout and `destroy()` on teardown. The pane
-uses native PDF bookmarks and lazily renders page thumbnails with that same PDF.js document.
