@@ -24,10 +24,13 @@ export interface RichPdfPorts {
   mutations?: { createMark?(document: PdfDocument, input: PenInput): void | Promise<void> };
   policy?: { canMutate(context: { document: PdfDocument; action: string; target: unknown }): boolean };
 }
+export type PdfInteractionMode = "text" | "markup";
+
 export interface RichPdfOptions {
   container: HTMLElement;
   createPdfViewer(options: PdfViewerOptions): PdfViewerApi;
   ports: RichPdfPorts;
+  interactionMode?: PdfInteractionMode;
   rendererOptions?: Omit<PdfViewerOptions, 'container' | 'src'>;
   commentsContainer?: HTMLElement;
   feedContainer?: HTMLElement;
@@ -36,6 +39,7 @@ export interface RichPdfApi {
   readonly renderer: PdfViewerApi;
   load(key: unknown): Promise<boolean>;
   refresh(): Promise<void>;
+  setInteractionMode(mode: PdfInteractionMode): void;
   setOverlays(overlays: PdfOverlay[]): void;
   setComments(comments: PdfComment[]): void;
   setFeedFilter(filter: ((entry: PdfFeedEntry) => boolean) | null): void;
