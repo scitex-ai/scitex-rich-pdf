@@ -115,19 +115,54 @@ def test_installed_sphinx_includes_reader_docs():
     # Act
     page = (bundle / "index.html").read_text(encoding="utf-8")
     # Assert
-    assert "SciTeX Rich PDF" in page
+    assert f"SciTeX Rich PDF {version('scitex-rich-pdf')} documentation" in page
+
+
+def test_installed_sphinx_excludes_fonts_and_build_files():
+    # Arrange
+    bundle = get_frontend_package_dir().parent / "_sphinx_html"
+    # Act
+    excluded = [
+        path.relative_to(bundle)
+        for path in bundle.rglob("*")
+        if path.suffix in {".woff", ".woff2", ".ttf", ".eot", ".otf"}
+        or path.name in {".buildinfo", ".doctrees", "_sources", "fonts"}
+    ]
+    # Assert
+    assert not excluded
+
+
+def test_installed_sphinx_includes_asset_license_notices():
+    # Arrange
+    static = get_frontend_package_dir().parent / "_sphinx_html" / "_static"
+    required = {
+        "LICENSE-Pygments.txt",
+        "LICENSE-Sphinx.txt",
+        "LICENSE-jquery.txt",
+        "LICENSE-snowball.txt",
+        "LICENSE-sphinx-rtd-theme.txt",
+    }
+    # Act
+    notices = {
+        path.name for path in static.glob("LICENSE-*.txt") if path.stat().st_size
+    }
+    # Assert
+    assert required <= notices
 
 
 @pytest.mark.browser
 @pytest.mark.skipif(not os.environ.get("RICH_PDF_BROWSER"), reason="requires Chromium")
 def test_preview_supports_highlighter_touch_and_figure_regions():
+    # Arrange
     script = (get_frontend_package_dir() / "pdf-provider.js").read_text()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         page = browser.new_page(has_touch=True, viewport={"width": 390, "height": 750})
         page.route(
             "https://rich-pdf.test/",
-            lambda route: route.fulfill(body='<main id="pdf"></main>', content_type="text/html"),
+            lambda route: route.fulfill(
+                body='<main id="pdf"></main>', content_type="text/html"
+            ),
         )
         page.route(
             "https://rich-pdf.test/pdf-provider.js",
@@ -166,23 +201,31 @@ def test_preview_supports_highlighter_touch_and_figure_regions():
 
         value = page.get_by_role("button", name="Value")
         figure = page.get_by_role("button", name="Figure")
-        assert (value.get_attribute("data-appearance"), figure.get_attribute("data-appearance")) == (
-            "highlight", "region"
+        appearance = (
+            value.get_attribute("data-appearance"),
+            figure.get_attribute("data-appearance"),
         )
+        # Act
         figure.tap()
         dialog = page.get_by_role("dialog", name="Figure")
         expect(dialog).to_have_text("×Graph of Figure")
         page.evaluate("viewer.setComments([])")
         expect(dialog).to_be_visible()
-        assert page.evaluate("window.cancelled === undefined")
+        cancelled_after_redraw = page.evaluate("window.cancelled === undefined")
         page.get_by_role("button", name="Close evidence preview").tap()
         expect(figure).to_be_focused()
         value.tap()
         expect(page.get_by_role("dialog", name="Value")).to_be_visible()
         page.evaluate("viewer.load('second')")
         expect(page.get_by_role("dialog")).to_have_count(0)
-        assert page.evaluate("window.cancelled") is True
+        cancelled_after_load = page.evaluate("window.cancelled")
         browser.close()
+    # Assert
+    assert (appearance, cancelled_after_redraw, cancelled_after_load) == (
+        ("highlight", "region"),
+        True,
+        True,
+    )
 
 
 @pytest.mark.browser
