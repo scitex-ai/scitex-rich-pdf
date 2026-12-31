@@ -1,4 +1,10 @@
 # Changelog
+
+## [0.1.6] - 2027-01-01
+
+- Refresh the bundled integration guide and document how Rich PDF fits into SciTeX.
+- Ship the offline guide with its license notices and system fonts.
+
 ## [0.1.4]
 
 - Provide a shared comment list and composer for PDF pages, regions, and overlays.

@@ -3,7 +3,7 @@
 from importlib.metadata import version as distribution_version
 
 project = "SciTeX Rich PDF"
-author = "Yusuke Watanabe"
+author = "SciTeX"
 release = distribution_version("scitex-rich-pdf")
 extensions = ["myst_parser", "sphinx.ext.autodoc"]
 exclude_patterns = ["_build"]
