@@ -79,7 +79,7 @@ flowchart TD
 - **Regions.** Each has an `id`, a one-based `page` and a box `[x0, y0, x1, y1]` in bottom-left PDF coordinates. `appearance: "highlight"` marks text or a value; `appearance: "region"` outlines a figure. `ports.preview.render(container, overlay, signal)` fills the dialog that opens on hover or focus.
 - **Feed.** Entries have an `id`, a `label`, and optional `overlayId` and `data`. Unanchored entries stay selectable. Hosts handle `overlay-preview`, `overlay-select` and `feed-select` events.
 - **Discussion and menus.** Mount `renderPdfDiscussion` in a sidebar with a comment loader and, when posting is allowed, a post callback. `bindPdfContextMenu` adds page actions to the SDK ContextMenu.
-- **Pages and bookmarks.** `createPdfNavigation({container, toggle, pdfjs})` shows native PDF bookmarks and lazily rendered thumbnails.
+- **Pages and bookmarks.** `createPdfNavigation({container, toggle, pdfjs})` shows native PDF bookmarks and lazily rendered thumbnails. Pass its `runtime` to the SDK viewer, forward rendered pages to `pageRendered(page, surface)`, call `finishRender()` after the initial layout, and call `destroy()` during teardown.
 
 Authorization and persistence stay in the host. Call `destroy` to remove the
 component and dispose of the renderer. The bundled TypeScript declarations
